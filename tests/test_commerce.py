@@ -377,13 +377,13 @@ def test_product_gallery_order_ownership_public_visibility_and_version(factory):
 
     # These seller-only read APIs must not expose private product metadata
     # to anonymous users or ordinary buyer accounts.
-    assert anonymous.get(
-        f"/api/seller/products/{product['id']}/images"
-    ).status_code == 401
+    for endpoint in ("images", "variants"):
+        path = f"/api/seller/products/{product['id']}/{endpoint}"
+        assert anonymous.get(path).status_code == 401
     buyer = factory.user()
-    assert buyer["client"].get(
-        f"/api/seller/products/{product['id']}/variants"
-    ).status_code == 403
+    for endpoint in ("images", "variants"):
+        path = f"/api/seller/products/{product['id']}/{endpoint}"
+        assert buyer["client"].get(path).status_code == 403
 
     # Updating a published gallery forces moderation again; the media stops being public.
     current = seller["client"].get(f"/api/seller/products/{product['id']}/images").json()
