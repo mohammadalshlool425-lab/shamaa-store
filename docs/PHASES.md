@@ -235,3 +235,12 @@
 - التشغيل #811 على الالتزام السابق أُلغي ضمن آلية concurrency؛ لا يُسجل كفشل اختبارات. تحقق #813 اللاحق على رأس الفرع الحالي اكتمل بنجاح.
 - هذا قبول CI على بيئة معزولة وفرع التطوير فقط. PR #3 ما يزال غير مدمج؛ لا يعني نجاح CI تطبيق migrations على Supabase الحية أو تفعيل runtime أو اعتماد إطلاق الإنتاج.
 - الدفعة 10 (الولاء) وبوابة قبض COD ما تزالان مقيدتين بالقرارات التشغيلية/المالية المفتوحة في `COD_COLLECTION_EVIDENCE_GAP.md` و`LOYALTY_POINTS_IMPLEMENTATION_GATE.md`. لا تمنح نقاط ولا تسجل قبضًا ماليًا من حالة `delivered`.
+
+
+## تحقق CI بعد توثيق خطة المرحلة — 2026-11-29
+
+- الفرع: `agent/supabase-integration`، ورأس الفرع المختبر: `f86ce806c203ba47bff1abc6f59d1df85ee8634c`.
+- التشغيل [#814 — SUCCESS](https://github.com/mohammadalshlool425-lab/shamaa-store/actions/runs/46173388956) (push) والتشغيل [#815 — SUCCESS](https://github.com/mohammadalshlool425-lab/shamaa-store/actions/runs/46173392933) (pull_request) اكتمل كلاهما بنجاح.
+- نجحت في التشغيلين الوظائف الثلاث: اختبارات الخادم والصلاحيات والمخزون والاستعادة المشفرة؛ عقد مخطط وأمن PostgreSQL 17؛ واختبارات Chromium للواجهة الثنائية والشراء والبائع/الإدارة وaxe وoffline.
+- لا توجد وظيفة فاشلة في أي من التشغيلين. هذا تحقق على بيئة CI معزولة فقط؛ لا يعني دمج PR #3 أو نشر التطبيق أو تطبيق migrations على Supabase الحية.
+- تبقى بوابة إثبات قبض COD وقرارات سياسة الولاء مفتوحة كما هو موثق في `COD_COLLECTION_EVIDENCE_GAP.md` و`LOYALTY_POINTS_IMPLEMENTATION_GATE.md`. لا يُستنتج القبض من `delivered` ولا تُمنح نقاط قبل اعتماد السياسة.
