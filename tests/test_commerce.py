@@ -367,6 +367,13 @@ def test_product_gallery_order_ownership_public_visibility_and_version(factory):
         json={"media_ids": [other_product["media_id"]], "expected_version": updated.json()["version"]},
     )
     assert cross_store.status_code == 404
+    # Read endpoints must apply the same store ownership boundary as mutations.
+    assert other_seller["client"].get(
+        f"/api/seller/products/{product['id']}/images"
+    ).status_code == 404
+    assert other_seller["client"].get(
+        f"/api/seller/products/{product['id']}/variants"
+    ).status_code == 404
 
     # Updating a published gallery forces moderation again; the media stops being public.
     current = seller["client"].get(f"/api/seller/products/{product['id']}/images").json()
