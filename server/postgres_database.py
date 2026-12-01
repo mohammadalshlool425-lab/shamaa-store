@@ -473,7 +473,8 @@ class PostgresDatabase:
                     and returns and int(returns[0]) == 25
                     and coupons and int(coupons[0]) == 26
                     and totals and int(totals[0]) == 2
-                    and ledger_details and int(ledger_details[0]) == 5\n                    and loyalty_columns and int(loyalty_columns[0]) == 56)
+                    and ledger_details and int(ledger_details[0]) == 5
+                    and loyalty_columns and int(loyalty_columns[0]) == 56)
         return 13 if complete else 0
 
     def initialize(self) -> None:
