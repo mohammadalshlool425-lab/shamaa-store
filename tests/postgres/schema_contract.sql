@@ -26,6 +26,44 @@ BEGIN
       table_count, rls_count, forced_count;
   END IF;
 
+  IF (
+    SELECT count(*) FROM pg_class c
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='shamaa_app'
+      AND c.relname IN (
+        'loyalty_accounts','loyalty_ledger','loyalty_lots',
+        'loyalty_reservations','loyalty_reservation_items',
+        'loyalty_redemptions','loyalty_redemption_items',
+        'loyalty_order_allocations','loyalty_return_adjustments'
+      )
+      AND c.relrowsecurity AND c.relforcerowsecurity
+  ) <> 9 THEN
+    RAISE EXCEPTION 'All nine loyalty tables must ENABLE and FORCE RLS';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='shamaa_app'
+      AND tablename IN (
+        'loyalty_accounts','loyalty_ledger','loyalty_lots',
+        'loyalty_reservations','loyalty_reservation_items',
+        'loyalty_redemptions','loyalty_redemption_items',
+        'loyalty_order_allocations','loyalty_return_adjustments'
+      )
+  ) THEN
+    RAISE EXCEPTION 'Loyalty tables must remain closed until reviewed server policies exist';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='shamaa_app' AND c.relname='loyalty_ledger'
+      AND t.tgname='immutable_loyalty_ledger_update' AND NOT t.tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'Loyalty ledger append-only trigger is missing';
+  END IF;
+
   SELECT count(*) INTO policy_count
     FROM pg_policies WHERE schemaname='shamaa_app';
   IF policy_count <> 0 THEN
