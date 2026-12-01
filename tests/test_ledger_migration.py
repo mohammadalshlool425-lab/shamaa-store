@@ -120,9 +120,24 @@ def test_ledger_guard_accepts_ordered_snapshot_and_rejects_reversed_snapshot():
     connection.execute(
         """
         INSERT INTO order_items VALUES
-            (40, 9, 400, 'الرابع', 'Fourth', 1, 1000, 500, 50),
-            (30, 9, 300, 'الثالث', 'Third', 2, 500, 500, 50)
+            (60, 9, 600, 'السادس', 'Sixth', 1, 1000, 500, 50),
+            (50, 9, 500, 'الخامس', 'Fifth', 2, 500, 500, 50)
         """
+    )
+    reversed_snapshot_for_nine = json.dumps(
+        [
+            {
+                "order_item_id": 60, "product_id": 600, "title_ar": "السادس",
+                "title_en": "Sixth", "quantity": 1, "unit_price_fils": 1000,
+                "commission_bps": 500, "commission_fils": 50,
+            },
+            {
+                "order_item_id": 50, "product_id": 500, "title_ar": "الخامس",
+                "title_en": "Fifth", "quantity": 2, "unit_price_fils": 500,
+                "commission_bps": 500, "commission_fils": 50,
+            },
+        ],
+        ensure_ascii=False,
     )
     with pytest.raises(sqlite3.IntegrityError, match="delivered shipment snapshot"):
         connection.execute(
@@ -133,5 +148,5 @@ def test_ledger_guard_accepts_ordered_snapshot_and_rejects_reversed_snapshot():
             ) VALUES (9, 3, 'cod_commission_due', 150, 'cod_delivery',
                       'seller_order', 9, 2000, ?, 2000)
             """,
-            (reversed_snapshot,),
+            (reversed_snapshot_for_nine,),
         )
