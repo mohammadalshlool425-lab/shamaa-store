@@ -35,6 +35,9 @@ SCHEMA_TABLES = (
     "order_events", "inventory_movements", "ledger", "notifications",
     "audit_log", "settings", "mail_outbox", "product_images", "product_variants",
     "conversations", "messages", "reviews", "review_reports", "order_cases", "order_case_events", "order_case_attachments", "return_requests", "return_request_events", "coupons", "coupon_redemptions",
+    "loyalty_accounts", "loyalty_ledger", "loyalty_lots", "loyalty_reservations",
+    "loyalty_reservation_items", "loyalty_redemptions", "loyalty_redemption_items",
+    "loyalty_order_allocations", "loyalty_return_adjustments",
 )
 
 
@@ -264,7 +267,7 @@ class PostgresDatabase:
         return _UserScopedPostgresDatabase(self, user_id)
 
     def schema_version(self) -> int:
-        """Return 12 when coupon-aware totals and all required schema objects exist."""
+        """Return 13 when coupon, seller-ledger and loyalty schema objects exist."""
         with self.read() as connection:
             tables = connection.execute(
                 """SELECT COUNT(*) FROM information_schema.tables
@@ -413,6 +416,51 @@ class PostgresDatabase:
                      )""",
                 (self.schema,),
             ).fetchone()
+            loyalty_columns = connection.execute(
+                """SELECT COUNT(*) FROM information_schema.columns
+                   WHERE table_schema=? AND (
+                     (table_name='loyalty_accounts' AND column_name IN (
+                       'user_id','available_points','pending_points','reserved_points','debt_points','updated_at'
+                     ))
+                     OR
+                     (table_name='loyalty_ledger' AND column_name IN (
+                       'user_id','entry_type','points_delta','reference_type','reference_id',
+                       'idempotency_key','policy_version','created_at'
+                     ))
+                     OR
+                     (table_name='loyalty_lots' AND column_name IN (
+                       'user_id','source_ledger_id','awarded_points','remaining_points',
+                       'status','available_at','expires_at','policy_version'
+                     ))
+                     OR
+                     (table_name='loyalty_reservations' AND column_name IN (
+                       'user_id','points','status','idempotency_key','created_at','expires_at','resolved_at'
+                     ))
+                     OR
+                     (table_name='loyalty_reservation_items' AND column_name IN (
+                       'reservation_id','lot_id','points'
+                     ))
+                     OR
+                     (table_name='loyalty_redemptions' AND column_name IN (
+                       'user_id','reservation_id','order_id','points','discount_fils',
+                       'status','idempotency_key','policy_version','created_at'
+                     ))
+                     OR
+                     (table_name='loyalty_redemption_items' AND column_name IN (
+                       'redemption_id','lot_id','points'
+                     ))
+                     OR
+                     (table_name='loyalty_order_allocations' AND column_name IN (
+                       'redemption_id','order_id','seller_order_id','order_item_id','discount_fils'
+                     ))
+                     OR
+                     (table_name='loyalty_return_adjustments' AND column_name IN (
+                       'user_id','return_request_id','order_item_id','points_reversed',
+                       'discount_reversed_fils','idempotency_key','created_at'
+                     ))
+                   )""",
+                (self.schema,),
+            ).fetchone()
         complete = (tables and int(tables[0]) == len(SCHEMA_TABLES)
                     and columns and int(columns[0]) == 4
                     and gallery and int(gallery[0]) == 4
@@ -425,15 +473,16 @@ class PostgresDatabase:
                     and returns and int(returns[0]) == 25
                     and coupons and int(coupons[0]) == 26
                     and totals and int(totals[0]) == 2
-                    and ledger_details and int(ledger_details[0]) == 5)
-        return 12 if complete else 0
+                    and ledger_details and int(ledger_details[0]) == 5
+                    and loyalty_columns and int(loyalty_columns[0]) == 56)
+        return 13 if complete else 0
 
     def initialize(self) -> None:
         """Validate the pre-applied schema; never mutate production schema."""
-        if self.schema_version() != 12:
+        if self.schema_version() != 13:
             raise RuntimeError(
                 f"PostgreSQL schema {self.schema!r} is missing or incomplete; "
-                "apply structural Supabase migrations 0001-0013, including reference data, coupon-aware totals and seller ledger details, before starting the app."
+                "apply structural Supabase migrations 0001-0014, including reference data, coupon-aware totals, seller ledger details and loyalty schema, before starting the app."
             )
 
 
