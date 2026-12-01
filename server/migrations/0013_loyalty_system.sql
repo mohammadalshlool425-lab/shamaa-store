@@ -1,6 +1,5 @@
 -- SHAM'A topic 10: closed-by-default loyalty ledger foundation.
 -- Runtime redemption remains disabled until service logic and acceptance tests ship.
-BEGIN;
 
 CREATE TABLE loyalty_accounts (
   user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE RESTRICT,
@@ -124,4 +123,3 @@ BEGIN SELECT RAISE(ABORT,'append-only'); END;
 
 INSERT INTO settings(key,value) VALUES('loyalty_enabled','0');
 
-COMMIT;
