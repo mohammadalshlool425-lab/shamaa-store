@@ -27,7 +27,7 @@ UPDATE shamaa_app.ledger l
            'title_ar',oi.title_ar,'title_en',oi.title_en,
            'quantity',oi.quantity,'unit_price_fils',oi.unit_price_fils,
            'commission_bps',oi.commission_bps,'commission_fils',oi.commission_fils
-         ))::text
+         ) ORDER BY oi.id)::text
            FROM shamaa_app.order_items oi WHERE oi.seller_order_id=l.seller_order_id
        ),'[]');
 

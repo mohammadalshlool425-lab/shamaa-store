@@ -21,12 +21,18 @@ UPDATE ledger
        ),0),
        snapshot_json=COALESCE((
          SELECT json_group_array(json_object(
-           'order_item_id',oi.id,'product_id',oi.product_id,
-           'title_ar',oi.title_ar,'title_en',oi.title_en,
-           'quantity',oi.quantity,'unit_price_fils',oi.unit_price_fils,
-           'commission_bps',oi.commission_bps,'commission_fils',oi.commission_fils
+           'order_item_id',items.id,'product_id',items.product_id,
+           'title_ar',items.title_ar,'title_en',items.title_en,
+           'quantity',items.quantity,'unit_price_fils',items.unit_price_fils,
+           'commission_bps',items.commission_bps,'commission_fils',items.commission_fils
          ))
-           FROM order_items oi WHERE oi.seller_order_id=ledger.seller_order_id
+           FROM (
+             SELECT id,product_id,title_ar,title_en,quantity,unit_price_fils,
+                    commission_bps,commission_fils
+               FROM order_items
+              WHERE seller_order_id=ledger.seller_order_id
+              ORDER BY id
+           ) AS items
        ),'[]');
 
 CREATE TRIGGER immutable_ledger_update BEFORE UPDATE ON ledger
