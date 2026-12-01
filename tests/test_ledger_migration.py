@@ -115,15 +115,23 @@ def test_ledger_guard_accepts_ordered_snapshot_and_rejects_reversed_snapshot():
             (ordered,),
         )
 
-    connection.execute("DELETE FROM ledger WHERE seller_order_id=8")
+    connection.execute("INSERT INTO seller_orders VALUES (9, 3, 'delivered', 150)")
+    connection.execute("INSERT INTO order_events VALUES (3, 9, 'delivered')")
+    connection.execute(
+        """
+        INSERT INTO order_items VALUES
+            (40, 9, 400, 'الرابع', 'Fourth', 1, 1000, 500, 50),
+            (30, 9, 300, 'الثالث', 'Third', 2, 500, 500, 50)
+        """
+    )
     with pytest.raises(sqlite3.IntegrityError, match="delivered shipment snapshot"):
         connection.execute(
             """
             INSERT INTO ledger(
                 seller_order_id, store_id, kind, amount_fils, source,
                 reference_type, reference_id, basis_fils, snapshot_json, created_at
-            ) VALUES (8, 3, 'cod_commission_due', 150, 'cod_delivery',
-                      'seller_order', 8, 2000, ?, 2000)
+            ) VALUES (9, 3, 'cod_commission_due', 150, 'cod_delivery',
+                      'seller_order', 9, 2000, ?, 2000)
             """,
             (reversed_snapshot,),
         )
