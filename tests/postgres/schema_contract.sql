@@ -21,8 +21,8 @@ BEGIN
     JOIN pg_namespace n ON n.oid=c.relnamespace
    WHERE n.nspname='shamaa_app' AND c.relkind='r';
 
-  IF table_count <> 32 OR rls_count <> 32 OR forced_count <> 32 THEN
-    RAISE EXCEPTION 'Expected 32 tables with ENABLE and FORCE RLS; got tables %, enabled %, forced %',
+  IF table_count <> 41 OR rls_count <> 41 OR forced_count <> 41 THEN
+    RAISE EXCEPTION 'Expected 41 tables with ENABLE and FORCE RLS; got tables %, enabled %, forced %',
       table_count, rls_count, forced_count;
   END IF;
 
