@@ -1,5 +1,6 @@
 import json
 import sqlite3
+import pytest
 from pathlib import Path
 
 
@@ -75,10 +76,20 @@ def test_ledger_guard_accepts_ordered_snapshot_and_rejects_reversed_snapshot():
     migration = ROOT / "server" / "migrations" / "0012_seller_ledger_details.sql"
     connection.executescript(migration.read_text(encoding="utf-8"))
 
-    ordered = connection.execute(
-        "SELECT snapshot_json FROM ledger WHERE id=1"
-    ).fetchone()["snapshot_json"]
-    reversed_snapshot = json.dumps(list(reversed(json.loads(ordered))), ensure_ascii=False)
+    ordered_snapshot = [
+        {
+            "order_item_id": 30, "product_id": 300, "title_ar": "الثالث",
+            "title_en": "Third", "quantity": 2, "unit_price_fils": 500,
+            "commission_bps": 500, "commission_fils": 50,
+        },
+        {
+            "order_item_id": 40, "product_id": 400, "title_ar": "الرابع",
+            "title_en": "Fourth", "quantity": 1, "unit_price_fils": 1000,
+            "commission_bps": 500, "commission_fils": 50,
+        },
+    ]
+    ordered = json.dumps(ordered_snapshot, ensure_ascii=False)
+    reversed_snapshot = json.dumps(list(reversed(ordered_snapshot)), ensure_ascii=False)
 
     connection.execute(
         "INSERT INTO seller_orders VALUES (8, 3, 'delivered', 150)"
