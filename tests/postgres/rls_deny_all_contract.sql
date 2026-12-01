@@ -58,8 +58,8 @@ BEGIN
     END IF;
   END LOOP;
 
-  IF protected_table_count <> 32 THEN
-    RAISE EXCEPTION 'Expected 32 protected tables, found %', protected_table_count;
+  IF protected_table_count <> 41 THEN
+    RAISE EXCEPTION 'Expected 41 protected tables, found %', protected_table_count;
   END IF;
 
   -- Setting a forged-looking user identity or a valid internal label must
