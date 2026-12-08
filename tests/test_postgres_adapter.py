@@ -16,7 +16,7 @@ def test_psycopg_adapter_executes_portable_contract_against_postgresql():
     from server.postgres_database import PostgresDatabase
 
     db = PostgresDatabase(conninfo)
-    assert db.schema_version() == 12
+    assert db.schema_version() == 13
     assert db.catalog_seeded_by_migrations is True
     db.initialize()
     # The workflow lock helper must issue SELECT FOR UPDATE only in a transaction.
