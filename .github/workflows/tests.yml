@@ -111,6 +111,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0013_seller_ledger_details.sql
       - name: Apply closed-by-default loyalty schema foundation
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0014_loyalty_system.sql
+      - name: Apply loyalty relationship integrity guards
+        run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0015_loyalty_relationship_guards.sql
       - name: Verify schema, RLS, append-only guards and core constraints
         run: psql -v ON_ERROR_STOP=1 -f tests/postgres/schema_contract.sql
       - name: Verify deny-all RLS with a non-owner NOBYPASSRLS role

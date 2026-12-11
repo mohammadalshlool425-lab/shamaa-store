@@ -64,6 +64,23 @@ BEGIN
     RAISE EXCEPTION 'Loyalty ledger append-only trigger is missing';
   END IF;
 
+  IF (
+    SELECT count(*) FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='shamaa_app' AND NOT t.tgisinternal
+      AND t.tgname IN (
+        'loyalty_lot_relationship_guard',
+        'loyalty_reservation_item_relationship_guard',
+        'loyalty_redemption_relationship_guard',
+        'loyalty_redemption_item_relationship_guard',
+        'loyalty_order_allocation_relationship_guard',
+        'loyalty_return_adjustment_relationship_guard'
+      )
+  ) <> 6 THEN
+    RAISE EXCEPTION 'All six loyalty relationship guards must be installed';
+  END IF;
+
   SELECT count(*) INTO policy_count
     FROM pg_policies WHERE schemaname='shamaa_app';
   IF policy_count <> 0 THEN

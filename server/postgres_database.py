@@ -461,6 +461,21 @@ class PostgresDatabase:
                    )""",
                 (self.schema,),
             ).fetchone()
+            relationship_guards = connection.execute(
+                \"\"\"SELECT COUNT(*) FROM pg_trigger t
+                   JOIN pg_class c ON c.oid=t.tgrelid
+                   JOIN pg_namespace n ON n.oid=c.relnamespace
+                   WHERE n.nspname=? AND NOT t.tgisinternal
+                     AND t.tgname IN (
+                       'loyalty_lot_relationship_guard',
+                       'loyalty_reservation_item_relationship_guard',
+                       'loyalty_redemption_relationship_guard',
+                       'loyalty_redemption_item_relationship_guard',
+                       'loyalty_order_allocation_relationship_guard',
+                       'loyalty_return_adjustment_relationship_guard'
+                     )\"\"\",
+                (self.schema,),
+            ).fetchone()
         complete = (tables and int(tables[0]) == len(SCHEMA_TABLES)
                     and columns and int(columns[0]) == 4
                     and gallery and int(gallery[0]) == 4
@@ -474,15 +489,15 @@ class PostgresDatabase:
                     and coupons and int(coupons[0]) == 26
                     and totals and int(totals[0]) == 2
                     and ledger_details and int(ledger_details[0]) == 5
-                    and loyalty_columns and int(loyalty_columns[0]) == 56)
-        return 13 if complete else 0
+                    and loyalty_columns and int(loyalty_columns[0]) == 56\n                    and relationship_guards and int(relationship_guards[0]) == 6)
+        return 14 if complete else 0
 
     def initialize(self) -> None:
         """Validate the pre-applied schema; never mutate production schema."""
-        if self.schema_version() != 13:
+        if self.schema_version() != 14:
             raise RuntimeError(
                 f"PostgreSQL schema {self.schema!r} is missing or incomplete; "
-                "apply structural Supabase migrations 0001-0014, including reference data, coupon-aware totals, seller ledger details and loyalty schema, before starting the app."
+                "apply structural Supabase migrations 0001-0015, including reference data, coupon-aware totals, seller ledger details, loyalty schema and relationship guards, before starting the app."
             )
 
 
