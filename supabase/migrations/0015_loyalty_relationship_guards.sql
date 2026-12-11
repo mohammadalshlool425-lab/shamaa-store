@@ -68,27 +68,27 @@ END;
 $$;
 
 CREATE TRIGGER loyalty_lot_relationship_guard
-BEFORE INSERT OR UPDATE OF user_id,source_ledger_id,order_item_id
+BEFORE INSERT OR UPDATE
 ON shamaa_app.loyalty_lots FOR EACH ROW
 EXECUTE FUNCTION shamaa_app.guard_loyalty_relationships();
 CREATE TRIGGER loyalty_reservation_item_relationship_guard
-BEFORE INSERT OR UPDATE OF reservation_id,lot_id
+BEFORE INSERT OR UPDATE
 ON shamaa_app.loyalty_reservation_items FOR EACH ROW
 EXECUTE FUNCTION shamaa_app.guard_loyalty_relationships();
 CREATE TRIGGER loyalty_redemption_relationship_guard
-BEFORE INSERT OR UPDATE OF user_id,reservation_id,order_id
+BEFORE INSERT OR UPDATE
 ON shamaa_app.loyalty_redemptions FOR EACH ROW
 EXECUTE FUNCTION shamaa_app.guard_loyalty_relationships();
 CREATE TRIGGER loyalty_redemption_item_relationship_guard
-BEFORE INSERT OR UPDATE OF redemption_id,lot_id
+BEFORE INSERT OR UPDATE
 ON shamaa_app.loyalty_redemption_items FOR EACH ROW
 EXECUTE FUNCTION shamaa_app.guard_loyalty_relationships();
 CREATE TRIGGER loyalty_order_allocation_relationship_guard
-BEFORE INSERT OR UPDATE OF redemption_id,order_id,seller_order_id,order_item_id
+BEFORE INSERT OR UPDATE
 ON shamaa_app.loyalty_order_allocations FOR EACH ROW
 EXECUTE FUNCTION shamaa_app.guard_loyalty_relationships();
 CREATE TRIGGER loyalty_return_adjustment_relationship_guard
-BEFORE INSERT OR UPDATE OF user_id,return_request_id,order_item_id
+BEFORE INSERT OR UPDATE
 ON shamaa_app.loyalty_return_adjustments FOR EACH ROW
 EXECUTE FUNCTION shamaa_app.guard_loyalty_relationships();
 
