@@ -21,9 +21,64 @@ BEGIN
     JOIN pg_namespace n ON n.oid=c.relnamespace
    WHERE n.nspname='shamaa_app' AND c.relkind='r';
 
-  IF table_count <> 32 OR rls_count <> 32 OR forced_count <> 32 THEN
-    RAISE EXCEPTION 'Expected 32 tables with ENABLE and FORCE RLS; got tables %, enabled %, forced %',
+  IF table_count <> 41 OR rls_count <> 41 OR forced_count <> 41 THEN
+    RAISE EXCEPTION 'Expected 41 tables with ENABLE and FORCE RLS; got tables %, enabled %, forced %',
       table_count, rls_count, forced_count;
+  END IF;
+
+  IF (
+    SELECT count(*) FROM pg_class c
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='shamaa_app'
+      AND c.relname IN (
+        'loyalty_accounts','loyalty_ledger','loyalty_lots',
+        'loyalty_reservations','loyalty_reservation_items',
+        'loyalty_redemptions','loyalty_redemption_items',
+        'loyalty_order_allocations','loyalty_return_adjustments'
+      )
+      AND c.relrowsecurity AND c.relforcerowsecurity
+  ) <> 9 THEN
+    RAISE EXCEPTION 'All nine loyalty tables must ENABLE and FORCE RLS';
+  END IF;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_policies
+    WHERE schemaname='shamaa_app'
+      AND tablename IN (
+        'loyalty_accounts','loyalty_ledger','loyalty_lots',
+        'loyalty_reservations','loyalty_reservation_items',
+        'loyalty_redemptions','loyalty_redemption_items',
+        'loyalty_order_allocations','loyalty_return_adjustments'
+      )
+  ) THEN
+    RAISE EXCEPTION 'Loyalty tables must remain closed until reviewed server policies exist';
+  END IF;
+
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='shamaa_app' AND c.relname='loyalty_ledger'
+      AND t.tgname='immutable_loyalty_ledger_update' AND NOT t.tgisinternal
+  ) THEN
+    RAISE EXCEPTION 'Loyalty ledger append-only trigger is missing';
+  END IF;
+
+  IF (
+    SELECT count(*) FROM pg_trigger t
+    JOIN pg_class c ON c.oid=t.tgrelid
+    JOIN pg_namespace n ON n.oid=c.relnamespace
+    WHERE n.nspname='shamaa_app' AND NOT t.tgisinternal
+      AND t.tgname IN (
+        'loyalty_lot_relationship_guard',
+        'loyalty_reservation_item_relationship_guard',
+        'loyalty_redemption_relationship_guard',
+        'loyalty_redemption_item_relationship_guard',
+        'loyalty_order_allocation_relationship_guard',
+        'loyalty_return_adjustment_relationship_guard'
+      )
+  ) <> 6 THEN
+    RAISE EXCEPTION 'All six loyalty relationship guards must be installed';
   END IF;
 
   SELECT count(*) INTO policy_count
