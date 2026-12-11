@@ -370,8 +370,8 @@ class Database:
             if version == 13:
                 migration = MIGRATION_DIR / '0014_loyalty_relationship_guards.sql'
                 try:
-                    c.executescript('BEGIN IMMEDIATE;\\n' + migration.read_text(encoding='utf-8')
-                                    + '\\nPRAGMA user_version=14; COMMIT;')
+                    c.executescript('BEGIN IMMEDIATE;\n' + migration.read_text(encoding='utf-8')
+                                    + '\nPRAGMA user_version=14; COMMIT;')
                 except BaseException:
                     if c.in_transaction:
                         c.rollback()
