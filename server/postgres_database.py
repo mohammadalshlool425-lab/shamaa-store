@@ -462,7 +462,7 @@ class PostgresDatabase:
                 (self.schema,),
             ).fetchone()
             relationship_guards = connection.execute(
-                \"\"\"SELECT COUNT(*) FROM pg_trigger t
+                """SELECT COUNT(*) FROM pg_trigger t
                    JOIN pg_class c ON c.oid=t.tgrelid
                    JOIN pg_namespace n ON n.oid=c.relnamespace
                    WHERE n.nspname=? AND NOT t.tgisinternal
@@ -473,7 +473,7 @@ class PostgresDatabase:
                        'loyalty_redemption_item_relationship_guard',
                        'loyalty_order_allocation_relationship_guard',
                        'loyalty_return_adjustment_relationship_guard'
-                     )\"\"\",
+                     )""",
                 (self.schema,),
             ).fetchone()
         complete = (tables and int(tables[0]) == len(SCHEMA_TABLES)

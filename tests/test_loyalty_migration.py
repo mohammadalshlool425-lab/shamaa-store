@@ -101,12 +101,12 @@ def test_loyalty_relationship_guards_reject_cross_user_lot_sources(env, factory)
     second = factory.user()
     with app.state.db.transaction() as connection:
         connection.execute(
-            \"\"\"
+            """
             INSERT INTO loyalty_ledger(
                 user_id,entry_type,points_delta,reference_type,reference_id,
                 idempotency_key,policy_version,created_at
             ) VALUES(?,'award_pending',25,'loyalty_lot','source','guard:source-owner',1,100)
-            \"\"\",
+            """,
             (first["id"],),
         )
         ledger_id = connection.execute(
@@ -114,12 +114,12 @@ def test_loyalty_relationship_guards_reject_cross_user_lot_sources(env, factory)
         ).fetchone()[0]
         with pytest.raises(sqlite3.IntegrityError, match="source owner or item mismatch"):
             connection.execute(
-                \"\"\"
+                """
                 INSERT INTO loyalty_lots(
                     user_id,source_ledger_id,awarded_points,remaining_points,status,
                     available_at,expires_at,policy_version,created_at
                 ) VALUES(?,?,25,25,'pending',100,200,1,100)
-                \"\"\",
+                """,
                 (second["id"], ledger_id),
             )
 
