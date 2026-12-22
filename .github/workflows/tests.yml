@@ -115,6 +115,8 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f supabase/migrations/0015_loyalty_relationship_guards.sql
       - name: Verify schema, RLS, append-only guards and core constraints
         run: psql -v ON_ERROR_STOP=1 -f tests/postgres/schema_contract.sql
+      - name: Verify loyalty relationship guards with valid and invalid fixtures
+        run: psql -v ON_ERROR_STOP=1 -f tests/postgres/loyalty_relationship_guards.sql
       - name: Verify deny-all RLS with a non-owner NOBYPASSRLS role
         run: psql -v ON_ERROR_STOP=1 -f tests/postgres/rls_deny_all_contract.sql
       - name: Verify session-hash bootstrap RLS under a restricted role
