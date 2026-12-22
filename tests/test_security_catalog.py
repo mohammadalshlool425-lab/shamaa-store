@@ -250,3 +250,16 @@ def test_invalid_unicode_is_a_validation_error_and_never_echoes_password(factory
     response=factory.client().post('/api/auth/register',content=b'{"name":"Generated","email":"generated@example.com","password":"generated9A\\ud800"}',headers={'Content-Type':'application/json'})
     assert response.status_code==422 and response.json()['code']=='invalid_input'
     assert 'generated9A' not in response.text
+
+
+def test_demo_catalog_seeds_only_when_explicitly_enabled(factory):
+    # Demo fixtures are opt-in and remain confined to the test database.
+    settings=replace(factory.settings,demo=True)
+    app=create_app(settings,database=factory.db)
+    with factory.db.read() as c:
+        assert c.execute("SELECT COUNT(*) FROM products WHERE is_demo=TRUE").fetchone()[0] == 8
+        assert c.execute("SELECT COUNT(*) FROM stores WHERE is_demo=TRUE").fetchone()[0] == 3
+    # Reinitializing an already populated demo database must not duplicate fixtures.
+    create_app(settings,database=factory.db)
+    with factory.db.read() as c:
+        assert c.execute("SELECT COUNT(*) FROM products WHERE is_demo=TRUE").fetchone()[0] == 8
