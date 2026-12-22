@@ -1,6 +1,6 @@
 -- Behavioral coverage for all six loyalty relationship guards.
 -- Runs only in the disposable PostgreSQL 17 CI database; all fixtures are rolled back.
-\\set ON_ERROR_STOP on
+\set ON_ERROR_STOP on
 
 BEGIN;
 
